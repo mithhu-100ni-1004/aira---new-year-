@@ -117,16 +117,15 @@
       transform: translateX(-50%);
       display: flex;
       gap: 10px;
-      z-index: 12;
+      z-index: 20;
     }
     .ctrl-btn {
-      padding: 8px 16px;
+      padding: 9px 16px;
       border-radius: 999px;
-      border: 1px solid rgba(255, 255, 255, 0.45);
-      background: rgba(43, 24, 38, 0.55);
+      border: 1px solid rgba(255, 255, 255, 0.5);
+      background: rgba(43, 24, 38, 0.68);
       color: #fff5fa;
       font-size: 12.5px;
-      backdrop-filter: blur(8px);
       cursor: pointer;
     }
     .ctrl-btn.paused {
@@ -229,9 +228,9 @@
   </main>
 
   <div class="controls">
-    <button class="ctrl-btn" id="prevBtn">Prev</button>
-    <button class="ctrl-btn" id="pauseBtn">Pause</button>
-    <button class="ctrl-btn" id="nextBtn">Next</button>
+    <button class="ctrl-btn" id="prevBtn" type="button">Prev</button>
+    <button class="ctrl-btn" id="pauseBtn" type="button">Pause</button>
+    <button class="ctrl-btn" id="nextBtn" type="button">Next</button>
   </div>
 
   <div class="hint">Card dabaye rakho = Pause • Tap = Next</div>
@@ -247,16 +246,20 @@
     const nextBtn = document.getElementById('nextBtn');
 
     let idx = 0;
-    let isPaused = false;
-    let isHolding = false;
+    let manualPaused = false;
+    let holdPaused = false;
     let elapsed = 0;
-    let lastTick = null;
-    let rafId = null;
+    let intervalId = null;
+    let lastTime = null;
     let holdTimer = null;
+    let suppressNextClick = false;
+
+    function isPaused() {
+      return manualPaused || holdPaused;
+    }
 
     function syncBars() {
-      const total = durations[idx];
-      const pct = Math.min(100, (elapsed / total) * 100);
+      const pct = Math.min(100, (elapsed / durations[idx]) * 100);
       fills.forEach((f, i) => {
         f.style.transition = 'none';
         if (i < idx) f.style.width = '100%';
@@ -265,47 +268,32 @@
       });
     }
 
-    function updatePauseUI() {
-      const locked = isPaused || isHolding;
-      pauseBtn.textContent = isPaused ? 'Resume' : (isHolding ? 'Paused' : 'Pause');
-      pauseBtn.classList.toggle('paused', locked);
+    function updatePauseBtn() {
+      pauseBtn.textContent = manualPaused ? 'Resume' : (holdPaused ? 'Paused' : 'Pause');
+      pauseBtn.classList.toggle('paused', isPaused());
     }
 
-    function stopLoop() {
-      if (rafId) cancelAnimationFrame(rafId);
-      rafId = null;
-      lastTick = null;
-    }
-
-    function step(now) {
-      if (isPaused || isHolding) {
-        stopLoop();
-        return;
+    function stopTimer() {
+      if (intervalId) {
+        clearInterval(intervalId);
+        intervalId = null;
       }
-      if (lastTick === null) lastTick = now;
-      elapsed += now - lastTick;
-      lastTick = now;
-      syncBars();
+      lastTime = null;
+    }
 
-      if (elapsed >= durations[idx]) {
-        if (idx < scenes.length - 1) {
+    function startTimer() {
+      stopTimer();
+      if (isPaused() || idx >= scenes.length - 1) return;
+      lastTime = Date.now();
+      intervalId = setInterval(() => {
+        const now = Date.now();
+        elapsed += now - lastTime;
+        lastTime = now;
+        syncBars();
+        if (elapsed >= durations[idx]) {
           goTo(idx + 1);
-        } else {
-          elapsed = durations[idx];
-          syncBars();
-          stopLoop();
         }
-        return;
-      }
-      rafId = requestAnimationFrame(step);
-    }
-
-    function startLoop() {
-      stopLoop();
-      if (!isPaused && !isHolding && idx < scenes.length - 1) {
-        lastTick = performance.now();
-        rafId = requestAnimationFrame(step);
-      }
+      }, 60);
     }
 
     function goTo(nextIdx) {
@@ -313,66 +301,62 @@
       elapsed = 0;
       scenes.forEach((s, i) => s.classList.toggle('active', i === idx));
       syncBars();
-      startLoop();
+      startTimer();
     }
 
-    function toggleManualPause() {
-      isPaused = !isPaused;
-      updatePauseUI();
-      if (isPaused) stopLoop();
-      else startLoop();
-    }
-
-    // Hold card to pause; quick tap advances to next scene
-    stage.addEventListener('pointerdown', (e) => {
-      if (e.target.id === 'replay') return;
-      isHolding = false;
+    // Hold card to pause; tap card to go next
+    function onHoldStart(e) {
+      if (e.target.closest('#replay')) return;
       clearTimeout(holdTimer);
       holdTimer = setTimeout(() => {
-        isHolding = true;
-        stopLoop();
-        updatePauseUI();
-      }, 180);
-    });
+        holdPaused = true;
+        suppressNextClick = true;
+        stopTimer();
+        updatePauseBtn();
+      }, 220);
+    }
 
-    function releaseHold(e) {
-      const wasHolding = isHolding;
+    function onHoldEnd() {
       clearTimeout(holdTimer);
-      isHolding = false;
-      updatePauseUI();
+      if (holdPaused) {
+        holdPaused = false;
+        updatePauseBtn();
+        startTimer();
+      }
+    }
 
-      if (e && e.target && e.target.id === 'replay') {
-        isPaused = false;
-        updatePauseUI();
+    stage.addEventListener('touchstart', onHoldStart, { passive: true });
+    stage.addEventListener('touchend', onHoldEnd, { passive: true });
+    stage.addEventListener('touchcancel', onHoldEnd, { passive: true });
+    stage.addEventListener('mousedown', onHoldStart);
+    window.addEventListener('mouseup', onHoldEnd);
+
+    stage.addEventListener('click', (e) => {
+      if (suppressNextClick) {
+        suppressNextClick = false;
+        return;
+      }
+      if (e.target.id === 'replay') {
+        manualPaused = false;
+        holdPaused = false;
+        updatePauseBtn();
         goTo(0);
         return;
       }
-
-      if (wasHolding) {
-        startLoop();
-      } else if (e && e.type === 'pointerup') {
-        if (idx < scenes.length - 1) goTo(idx + 1);
-      }
-    }
-
-    stage.addEventListener('pointerup', releaseHold);
-    stage.addEventListener('pointercancel', releaseHold);
-
-    prevBtn.addEventListener('click', (e) => {
-      e.stopPropagation();
-      goTo(idx - 1);
+      if (idx < scenes.length - 1) goTo(idx + 1);
     });
 
-    nextBtn.addEventListener('click', (e) => {
-      e.stopPropagation();
-      goTo(idx + 1);
+    prevBtn.addEventListener('click', () => goTo(idx - 1));
+    nextBtn.addEventListener('click', () => goTo(idx + 1));
+    pauseBtn.addEventListener('click', () => {
+      manualPaused = !manualPaused;
+      holdPaused = false;
+      updatePauseBtn();
+      if (manualPaused) stopTimer();
+      else startTimer();
     });
 
-    pauseBtn.addEventListener('click', (e) => {
-      e.stopPropagation();
-      toggleManualPause();
-    });
-
+    updatePauseBtn();
     goTo(0);
   </script>
 </body>
