@@ -15,6 +15,8 @@
       display: grid;
       place-items: center;
       padding: 20px;
+      user-select: none;
+      -webkit-user-select: none;
     }
     .glow {
       position: fixed;
@@ -65,15 +67,16 @@
       text-align: center;
       padding: 34px 24px;
       border-radius: 28px;
-      background: rgba(255, 250, 252, 0.84);
-      border: 1px solid rgba(255, 255, 255, 0.9);
+      background: rgba(255, 250, 252, 0.86);
+      border: 1px solid rgba(255, 255, 255, 0.92);
       box-shadow: 0 18px 45px rgba(42, 24, 41, 0.16);
       backdrop-filter: blur(12px);
-      animation: softIn 0.55s ease forwards;
+      animation: softIn 0.45s ease forwards;
+      touch-action: manipulation;
     }
     .scene.active { display: flex; }
     @keyframes softIn {
-      from { opacity: 0; transform: translateY(14px); }
+      from { opacity: 0; transform: translateY(12px); }
       to   { opacity: 1; transform: translateY(0); }
     }
     .tag {
@@ -98,7 +101,7 @@
     }
     p {
       font-size: 14.8px;
-      line-height: 1.78;
+      line-height: 1.8;
       color: #493142;
       max-width: 328px;
     }
@@ -106,6 +109,29 @@
       margin-top: 16px;
       font-size: 13.5px;
       color: #7d4962;
+    }
+    .controls {
+      position: fixed;
+      bottom: 42px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      gap: 10px;
+      z-index: 12;
+    }
+    .ctrl-btn {
+      padding: 8px 16px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.45);
+      background: rgba(43, 24, 38, 0.55);
+      color: #fff5fa;
+      font-size: 12.5px;
+      backdrop-filter: blur(8px);
+      cursor: pointer;
+    }
+    .ctrl-btn.paused {
+      background: #9e476e;
+      border-color: #ffd5e6;
     }
     .btn {
       margin-top: 18px;
@@ -119,9 +145,12 @@
     }
     .hint {
       position: fixed;
-      bottom: 16px;
-      font-size: 12px;
-      color: rgba(255, 245, 250, 0.82);
+      bottom: 15px;
+      font-size: 11.5px;
+      color: rgba(255, 245, 250, 0.88);
+      text-align: center;
+      width: 100%;
+      padding: 0 16px;
     }
   </style>
 </head>
@@ -199,44 +228,152 @@
     </section>
   </main>
 
-  <div class="hint">Tap karke aage badh</div>
+  <div class="controls">
+    <button class="ctrl-btn" id="prevBtn">Prev</button>
+    <button class="ctrl-btn" id="pauseBtn">Pause</button>
+    <button class="ctrl-btn" id="nextBtn">Next</button>
+  </div>
+
+  <div class="hint">Card dabaye rakho = Pause • Tap = Next</div>
 
   <script>
     const scenes = [...document.querySelectorAll('.scene')];
     const fills = [...document.querySelectorAll('.bar > i')];
-    const durations = [6500, 6800, 7200, 7200, 7600, 7000, 7800, 7400, 8400];
-    let idx = 0;
-    let timer = null;
+    const durations = [9000, 9500, 10000, 10000, 10500, 10000, 11000, 10500, 12000];
 
-    function render(nextIdx) {
-      idx = (nextIdx + scenes.length) % scenes.length;
-      scenes.forEach((s, i) => s.classList.toggle('active', i === idx));
+    const stage = document.getElementById('stage');
+    const prevBtn = document.getElementById('prevBtn');
+    const pauseBtn = document.getElementById('pauseBtn');
+    const nextBtn = document.getElementById('nextBtn');
+
+    let idx = 0;
+    let isPaused = false;
+    let isHolding = false;
+    let elapsed = 0;
+    let lastTick = null;
+    let rafId = null;
+    let holdTimer = null;
+
+    function syncBars() {
+      const total = durations[idx];
+      const pct = Math.min(100, (elapsed / total) * 100);
       fills.forEach((f, i) => {
         f.style.transition = 'none';
-        f.style.width = i < idx ? '100%' : '0%';
+        if (i < idx) f.style.width = '100%';
+        else if (i === idx) f.style.width = pct + '%';
+        else f.style.width = '0%';
       });
-      requestAnimationFrame(() => {
-        requestAnimationFrame(() => {
-          fills[idx].style.transition = `width ${durations[idx]}ms linear`;
-          fills[idx].style.width = '100%';
-        });
-      });
-      clearTimeout(timer);
-      if (idx < scenes.length - 1) {
-        timer = setTimeout(() => render(idx + 1), durations[idx]);
+    }
+
+    function updatePauseUI() {
+      const locked = isPaused || isHolding;
+      pauseBtn.textContent = isPaused ? 'Resume' : (isHolding ? 'Paused' : 'Pause');
+      pauseBtn.classList.toggle('paused', locked);
+    }
+
+    function stopLoop() {
+      if (rafId) cancelAnimationFrame(rafId);
+      rafId = null;
+      lastTick = null;
+    }
+
+    function step(now) {
+      if (isPaused || isHolding) {
+        stopLoop();
+        return;
+      }
+      if (lastTick === null) lastTick = now;
+      elapsed += now - lastTick;
+      lastTick = now;
+      syncBars();
+
+      if (elapsed >= durations[idx]) {
+        if (idx < scenes.length - 1) {
+          goTo(idx + 1);
+        } else {
+          elapsed = durations[idx];
+          syncBars();
+          stopLoop();
+        }
+        return;
+      }
+      rafId = requestAnimationFrame(step);
+    }
+
+    function startLoop() {
+      stopLoop();
+      if (!isPaused && !isHolding && idx < scenes.length - 1) {
+        lastTick = performance.now();
+        rafId = requestAnimationFrame(step);
       }
     }
 
-    document.getElementById('stage').addEventListener('click', (e) => {
-      if (e.target.id === 'replay') {
-        render(0);
-        return;
-      }
-      render(idx + 1);
+    function goTo(nextIdx) {
+      idx = (nextIdx + scenes.length) % scenes.length;
+      elapsed = 0;
+      scenes.forEach((s, i) => s.classList.toggle('active', i === idx));
+      syncBars();
+      startLoop();
+    }
+
+    function toggleManualPause() {
+      isPaused = !isPaused;
+      updatePauseUI();
+      if (isPaused) stopLoop();
+      else startLoop();
+    }
+
+    // Hold card to pause; quick tap advances to next scene
+    stage.addEventListener('pointerdown', (e) => {
+      if (e.target.id === 'replay') return;
+      isHolding = false;
+      clearTimeout(holdTimer);
+      holdTimer = setTimeout(() => {
+        isHolding = true;
+        stopLoop();
+        updatePauseUI();
+      }, 180);
     });
 
-    render(0);
+    function releaseHold(e) {
+      const wasHolding = isHolding;
+      clearTimeout(holdTimer);
+      isHolding = false;
+      updatePauseUI();
+
+      if (e && e.target && e.target.id === 'replay') {
+        isPaused = false;
+        updatePauseUI();
+        goTo(0);
+        return;
+      }
+
+      if (wasHolding) {
+        startLoop();
+      } else if (e && e.type === 'pointerup') {
+        if (idx < scenes.length - 1) goTo(idx + 1);
+      }
+    }
+
+    stage.addEventListener('pointerup', releaseHold);
+    stage.addEventListener('pointercancel', releaseHold);
+
+    prevBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      goTo(idx - 1);
+    });
+
+    nextBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      goTo(idx + 1);
+    });
+
+    pauseBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      toggleManualPause();
+    });
+
+    goTo(0);
   </script>
 </body>
 </html>
-
