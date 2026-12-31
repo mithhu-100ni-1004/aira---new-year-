@@ -31,8 +31,8 @@
       transform: translateX(-50%);
       width: min(390px, calc(100% - 32px));
       display: grid;
-      grid-template-columns: repeat(6, 1fr);
-      gap: 6px;
+      grid-template-columns: repeat(9, 1fr);
+      gap: 4px;
       z-index: 10;
     }
     .bar {
@@ -51,22 +51,22 @@
       position: relative;
       width: 100%;
       max-width: 390px;
-      min-height: 415px;
+      min-height: 470px;
       display: grid;
       place-items: center;
     }
     .scene {
       display: none;
       width: 100%;
-      min-height: 415px;
+      min-height: 470px;
       flex-direction: column;
       justify-content: center;
       align-items: center;
       text-align: center;
-      padding: 36px 26px;
+      padding: 34px 24px;
       border-radius: 28px;
-      background: rgba(255, 250, 252, 0.78);
-      border: 1px solid rgba(255, 255, 255, 0.85);
+      background: rgba(255, 250, 252, 0.84);
+      border: 1px solid rgba(255, 255, 255, 0.9);
       box-shadow: 0 18px 45px rgba(42, 24, 41, 0.16);
       backdrop-filter: blur(12px);
       animation: softIn 0.55s ease forwards;
@@ -78,38 +78,38 @@
     }
     .tag {
       font-size: 11px;
-      letter-spacing: 2.2px;
+      letter-spacing: 2px;
       text-transform: uppercase;
       color: #8f4968;
-      margin-bottom: 14px;
+      margin-bottom: 12px;
     }
     h1, h2 {
-      font-size: 29px;
-      line-height: 1.24;
+      font-size: 26px;
+      line-height: 1.25;
       font-weight: 600;
       color: #261422;
-      margin-bottom: 10px;
+      margin-bottom: 8px;
     }
     .name {
-      font-size: 40px;
+      font-size: 38px;
       font-style: italic;
       color: #a64672;
-      margin-bottom: 14px;
+      margin-bottom: 12px;
     }
     p {
-      font-size: 15.5px;
-      line-height: 1.75;
+      font-size: 14.8px;
+      line-height: 1.78;
       color: #493142;
-      max-width: 315px;
+      max-width: 328px;
     }
     .note {
-      margin-top: 18px;
-      font-size: 13px;
+      margin-top: 16px;
+      font-size: 13.5px;
       color: #7d4962;
     }
     .btn {
-      margin-top: 22px;
-      padding: 10px 20px;
+      margin-top: 18px;
+      padding: 10px 22px;
       border-radius: 999px;
       border: 1px solid rgba(158, 71, 110, 0.35);
       background: #fff;
@@ -121,7 +121,7 @@
       position: fixed;
       bottom: 16px;
       font-size: 12px;
-      color: rgba(255, 245, 250, 0.8);
+      color: rgba(255, 245, 250, 0.82);
     }
   </style>
 </head>
@@ -135,55 +135,76 @@
     <div class="bar"><i></i></div>
     <div class="bar"><i></i></div>
     <div class="bar"><i></i></div>
+    <div class="bar"><i></i></div>
+    <div class="bar"><i></i></div>
+    <div class="bar"><i></i></div>
   </div>
 
   <main class="stage" id="stage">
     <section class="scene active">
-      <div class="tag">01 / 06 • Soni</div>
-      <h2>Bas ek chhota sa pause</h2>
-      <p>Naye saal ke shor se pehle, bas ek quiet sa corner—sirf tere liye.</p>
+      <div class="tag">01 / 09 • Soni</div>
+      <h2>Bas ek chhota sa rukne ka pal</h2>
+      <p>Saal badalne ke shor mein sab log aage nikal jaate hain, par main chahta tha ki ek pal yahin ruk jaaye. Koi dikhawa nahi, koi badi baatein nahi—bas tera naam, mera sukoon, aur ye chhota sa corner sirf tere liye.</p>
     </section>
 
     <section class="scene">
-      <div class="tag">02 / 06</div>
+      <div class="tag">02 / 09</div>
       <h1>Happy New Year,</h1>
       <div class="name">Aira</div>
-      <p>Simple si baat hai—tu meri din ki sabse soft aur favourite jagah hai.</p>
+      <p>Naya saal aaye ya jaaye, ek cheez kabhi nahi badlegi—tu meri zindagi ki sabse soft, sabse real, aur sabse apni jagah hai. Tere bina din adhoora sa lagta hai.</p>
     </section>
 
     <section class="scene">
-      <div class="tag">03 / 06 • 15 Nov 2025</div>
-      <h2>Jab se tu aayi</h2>
-      <p>Chhoti-chhoti baatein, randomly aane wale texts, aur tera saath—sab kuch thoda zyada apna lagne laga.</p>
+      <div class="tag">03 / 09 • 15 Nov 2025</div>
+      <h2>Jab se tu zindagi mein aayi</h2>
+      <p>15 November 2025 ke baad se sab kuch dheere-dheere badalne laga. Chhoti-chhoti baatein, bina kisi wajah aane wale texts, aur tera saath—ab har normal din bhi khaas ban gaya hai.</p>
     </section>
 
     <section class="scene">
-      <div class="tag">04 / 06</div>
-      <h2>No big speeches</h2>
-      <p>Bas wahi purani koshish: tu jahan bhi rahe, comfortable rahe, khush rahe, aur kabhi akeli na samjhe.</p>
+      <div class="tag">04 / 09 • 10 Jan</div>
+      <h2>Woh pehli kiss</h2>
+      <p>10 January ka woh pal aaj bhi bilkul taaza hai. Thodi si ghabrahat, dhak-dhak karti dhadkan, aur uske baad jo apna-pan mehsoos hua—woh yaad kabhi purani nahi ho sakti.</p>
     </section>
 
     <section class="scene">
-      <div class="tag">05 / 06</div>
-      <h2>Is saal ke liye</h2>
-      <p>Thoda kam load, zyada sukoon, acchi neend, aur wo sab jo tu dil se chahti hai.</p>
+      <div class="tag">05 / 09 • 26 Jan</div>
+      <h2>Sirf hum dono aur class</h2>
+      <p>Tere birthday wale din jab school mein class ke andar sirf hum dono saath the, aur humne chupke se apni chhoti si party ki thi—woh din meri sabse pyaari memories mein se ek hai.</p>
     </section>
 
     <section class="scene">
-      <div class="tag">06 / 06 • 26 Jan</div>
-      <h2>Aage bhi aise hi</h2>
-      <p>Pehle naya saal, phir tera birthday—aur beech mein bas humare wahi normal, pyaare din.</p>
-      <div class="note">— Soni</div>
-      <button class="btn" id="replay">Replay</button>
+      <div class="tag">06 / 09 • 3 Feb</div>
+      <h2>Pehli video call</h2>
+      <p>3 February ki woh pehli video call bhi kaise bhool sakta hoon. Screen ke paar bhi teri wahi hasi, wahi sharmana, aur woh lambi baatein jo khatam hi nahi ho rahi thi.</p>
+    </section>
+
+    <section class="scene">
+      <div class="tag">07 / 09 • 10 Jan se 26 Feb</div>
+      <h2>School ke woh sabse pyaare din</h2>
+      <p>10 January se 26 February tak ka woh poora waqt—school mein milna, nazrein milana, chupke se baatein karna, aur ek dusre ko itna pyaar dena—sach mein ek golden phase tha.</p>
+    </section>
+
+    <section class="scene">
+      <div class="tag">08 / 09</div>
+      <h2>Is naye saal mein tere liye</h2>
+      <p>Main chahta hoon is naye saal tujhe woh har khushi mile jo tu aksar apne andar chhupa leti hai. Kam stress, zyada sukoon, acchi neend, aur har sapne tak pahunchne ki himmat.</p>
+    </section>
+
+    <section class="scene">
+      <div class="tag">09 / 09 • Aage bhi saath</div>
+      <h2>Bas aise hi rehna</h2>
+      <p>Naye saal ki shuruat ke saath hi tera birthday bhi aa raha hai. Aise hi haath thaame rehna, har baar laut aana, aur aage bhi humare wahi pyaare din chalti rahein.</p>
+      <div class="note">— Hamesha tera, Soni</div>
+      <button class="btn" id="replay">Phir se dekhna</button>
     </section>
   </main>
 
-  <div class="hint">Tap to move through</div>
+  <div class="hint">Tap karke aage badh</div>
 
   <script>
     const scenes = [...document.querySelectorAll('.scene')];
     const fills = [...document.querySelectorAll('.bar > i')];
-    const durations = [4000, 4400, 5000, 5000, 4800, 5800];
+    const durations = [6500, 6800, 7200, 7200, 7600, 7000, 7800, 7400, 8400];
     let idx = 0;
     let timer = null;
 
@@ -218,3 +239,4 @@
   </script>
 </body>
 </html>
+
