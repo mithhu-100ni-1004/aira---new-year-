@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>For Aira — New Year</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      min-height: 100vh;
+      overflow: hidden;
+      background: radial-gradient(circle at 50% 20%, #3a194d, #12081f 75%);
+      color: #fff6fa;
+      font-family: system-ui, -apple-system, sans-serif;
+      display: grid;
+      place-items: center;
+      padding: 24px;
+    }
+    .stars {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background-image:
+        radial-gradient(2px 2px at 15% 25%, rgba(255,255,255,0.85), transparent),
+        radial-gradient(1.5px 1.5px at 78% 18%, rgba(255,190,220,0.9), transparent),
+        radial-gradient(2px 2px at 40% 72%, rgba(255,255,255,0.7), transparent),
+        radial-gradient(1.5px 1.5px at 88% 65%, rgba(255,220,240,0.8), transparent),
+        radial-gradient(1px 1px at 28% 85%, rgba(255,255,255,0.6), transparent);
+      animation: drift 9s ease-in-out infinite alternate;
+    }
+    @keyframes drift {
+      from { transform: translateY(0px) scale(1); opacity: 0.75; }
+      to   { transform: translateY(-14px) scale(1.04); opacity: 1; }
+    }
+    .stage {
+      position: relative;
+      width: 100%;
+      max-width: 390px;
+      min-height: 300px;
+      display: grid;
+      place-items: center;
+    }
+    .scene {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      padding: 36px 24px;
+      border-radius: 26px;
+      background: rgba(255, 192, 218, 0.11);
+      border: 1px solid rgba(255, 192, 218, 0.28);
+      backdrop-filter: blur(10px);
+      opacity: 0;
+      transform: translateY(22px) scale(0.97);
+      transition: opacity 0.8s ease, transform 0.8s ease;
+      pointer-events: none;
+    }
+    .scene.active {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+      pointer-events: auto;
+    }
+    .tag {
+      font-size: 11px;
+      letter-spacing: 2.5px;
+      text-transform: uppercase;
+      color: #ffc5de;
+      margin-bottom: 14px;
+    }
+    h1, h2 {
+      font-size: 32px;
+      line-height: 1.2;
+      font-weight: 600;
+      margin-bottom: 10px;
+    }
+    .name {
+      font-size: 42px;
+      font-style: italic;
+      color: #ff9ec4;
+      margin-bottom: 14px;
+    }
+    p {
+      font-size: 16px;
+      line-height: 1.65;
+      color: #ffeaf3;
+      max-width: 310px;
+    }
+    .bars {
+      position: fixed;
+      top: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: min(390px, calc(100% - 32px));
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      z-index: 10;
+    }
+    .bar {
+      height: 3px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.22);
+      overflow: hidden;
+    }
+    .bar > i {
+      display: block;
+      height: 100%;
+      width: 0%;
+      background: #ff9ec4;
+      transition: width 0.3s linear;
+    }
+    .btn {
+      margin-top: 22px;
+      padding: 10px 18px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 192, 218, 0.45);
+      background: rgba(255, 158, 196, 0.18);
+      color: #fff;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    .hint {
+      position: fixed;
+      bottom: 18px;
+      font-size: 12px;
+      color: rgba(255, 232, 242, 0.65);
+    }
+  </style>
+</head>
+<body>
+  <div class="stars"></div>
+
+  <div class="bars" id="bars">
+    <div class="bar"><i></i></div>
+    <div class="bar"><i></i></div>
+    <div class="bar"><i></i></div>
+    <div class="bar"><i></i></div>
+  </div>
+
+  <main class="stage" id="stage">
+    <section class="scene active">
+      <div class="tag">Midnight Cut • From Soni</div>
+      <h2>A new chapter starts…</h2>
+      <p>Tap anywhere to move through, or just sit back.</p>
+    </section>
+
+    <section class="scene">
+      <div class="tag">01 / 04</div>
+      <h1>Happy New Year,</h1>
+      <div class="name">Aira</div>
+      <p>I wanted to be the first to wish you this year.</p>
+    </section>
+
+    <section class="scene">
+      <div class="tag">02 / 04</div>
+      <h2>Every day with you</h2>
+      <p>makes my life quieter, warmer, and better in ways I can’t always put into words.</p>
+    </section>
+
+    <section class="scene">
+      <div class="tag">03 / 04</div>
+      <h2>Here’s to us</h2>
+      <p>More late talks, more laughs, and every single sunrise ahead.</p>
+      <button class="btn" id="replay">Watch again</button>
+    </section>
+  </main>
+
+  <div class="hint">Tap card for next scene</div>
+
+  <script>
+    const scenes = [...document.querySelectorAll('.scene')];
+    const fills = [...document.querySelectorAll('.bar > i')];
+    const durations = [2800, 3400, 3800, 4200];
+    let idx = 0;
+    let timer = null;
+
+    function render(nextIdx) {
+      idx = (nextIdx + scenes.length) % scenes.length;
+      scenes.forEach((s, i) => s.classList.toggle('active', i === idx));
+      fills.forEach((f, i) => {
+        f.style.transition = 'none';
+        f.style.width = i < idx ? '100%' : '0%';
+      });
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          fills[idx].style.transition = `width ${durations[idx]}ms linear`;
+          fills[idx].style.width = '100%';
+        });
+      });
+      clearTimeout(timer);
+      if (idx < scenes.length - 1) {
+        timer = setTimeout(() => render(idx + 1), durations[idx]);
+      }
+    }
+
+    document.getElementById('stage').addEventListener('click', (e) => {
+      if (e.target.id === 'replay') {
+        render(0);
+        return;
+      }
+      render(idx + 1);
+    });
+
+    render(0);
+  </script>
+</body>
+</html>
